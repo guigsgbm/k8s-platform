@@ -1,0 +1,13 @@
+apiVersion: s3.aws.m.upbound.io/v1beta1
+kind: Bucket
+metadata:
+  name: crossplane-localstack-test
+  namespace: crossplane-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  providerConfigRef:
+    kind: ClusterProviderConfig
+    name: localstack
+  forProvider:
+    region: us-east-1

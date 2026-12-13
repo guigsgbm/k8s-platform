@@ -88,10 +88,44 @@ O LocalStack usa armazenamento efêmero: seus dados emulados podem ser
 perdidos quando o pod for recriado. O acesso é interno ao cluster, pelo
 Service `localstack.localstack.svc.cluster.local:4566`.
 
-O Crossplane é instalado sem provider ou integração com o LocalStack; esses
-passos ficam para um próximo lab. Antes de gerenciar recursos Crossplane pelo
-Argo CD, configure o rastreamento por annotations conforme o
-[guia oficial](https://docs.crossplane.io/latest/guides/crossplane-with-argo-cd/).
+## Crossplane e LocalStack
+
+O lab instala o provider AWS S3 e uma `ClusterProviderConfig` chamada
+`localstack`. Ela aponta para o Service interno do LocalStack e é referenciada
+explicitamente pelo bucket de exemplo. A configuração se aplica aos serviços
+listados nela; para usar outro serviço, instale seu provider e configure
+seu endpoint antes de criar recursos.
+
+O provider precisa de um Secret com credenciais **fictícias** para o
+LocalStack. Não use credenciais reais da AWS neste lab:
+
+```bash
+printf '[default]\naws_access_key_id = test\naws_secret_access_key = test\n' |
+  kubectl -n crossplane-system create secret generic localstack-aws-credentials \
+    --from-file=credentials=/dev/stdin
+```
+
+Após o Secret existir e os manifests serem sincronizados, confira:
+
+```bash
+kubectl get providers.pkg.crossplane.io
+kubectl -n crossplane-system get buckets.s3.aws.m.upbound.io
+kubectl -n localstack exec deploy/localstack -- awslocal s3 ls
+```
+
+O `awslocal` incluído nesta imagem está depreciado, mas permite conferir o
+bucket neste lab. Como os dados do LocalStack são efêmeros, recursos simulados
+podem ser perdidos na recriação do pod e reconciliados pelo Crossplane.
+
+O Argo CD foi configurado no Helm para rastrear recursos por annotation,
+conforme o [guia oficial](https://docs.crossplane.io/latest/guides/crossplane-with-argo-cd/).
+Para reproduzir essa configuração no Argo CD instalado separadamente:
+
+```bash
+helm upgrade argocd argo/argo-cd --namespace argocd --version 10.20.9 \
+  --reuse-values \
+  --set-string 'configs.cm.application\.resourceTrackingMethod=annotation'
+```
 
 O sync automático não faz prune neste lab: remover um manifesto do Git não
 apaga automaticamente o recurso existente. Proteja o acesso de escrita a este

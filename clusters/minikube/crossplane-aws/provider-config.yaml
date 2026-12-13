@@ -1,0 +1,27 @@
+apiVersion: aws.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: localstack
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      namespace: crossplane-system
+      name: localstack-aws-credentials
+      key: credentials
+  endpoint:
+    hostnameImmutable: true
+    services:
+      - s3
+      - s3control
+      - sts
+      - iam
+    url:
+      type: Static
+      static: http://localstack.localstack.svc.cluster.local:4566
+  s3_use_path_style: true
+  skip_credentials_validation: true
+  skip_metadata_api_check: true
+  skip_requesting_account_id: true
