@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: business-apps
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  syncPolicy:
+    applicationsSync: create-update
+    preserveResourcesOnDeletion: true
+  generators:
+    - scmProvider:
+        cloneProtocol: https
+        requeueAfterSeconds: 60
+        github:
+          organization: labs-guigsgbm
+          excludeArchivedRepos: true
+          tokenRef:
+            secretName: business-apps-github
+            key: token
+        filters:
+          - labelMatch: backstage-minikube-app
+            pathsExist:
+              - deploy/minikube/kustomization.yaml
+  template:
+    metadata:
+      name: 'business-{{.repository}}'
+    spec:
+      project: business-apps
+      source:
+        repoURL: '{{.url}}'
+        targetRevision: '{{.branch}}'
+        path: deploy/minikube
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: business-apps
+      syncPolicy:
+        automated:
+          selfHeal: true

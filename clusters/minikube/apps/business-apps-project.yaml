@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: business-apps
+  namespace: argocd
+spec:
+  sourceRepos:
+    - 'https://github.com/labs-guigsgbm/*'
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: business-apps
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ''
+      kind: Service
