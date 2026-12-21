@@ -23,7 +23,7 @@ spec:
         filters:
           - labelMatch: backstage-minikube-app
             pathsExist:
-              - deploy/minikube/kustomization.yaml
+              - deploy/prd/kustomization.yaml
   template:
     metadata:
       name: 'business-{{.repository}}'
@@ -32,7 +32,7 @@ spec:
       source:
         repoURL: '{{.url}}'
         targetRevision: '{{.branch}}'
-        path: deploy/minikube
+        path: deploy/prd
       destination:
         server: https://kubernetes.default.svc
         namespace: business-apps
