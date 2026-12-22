@@ -8,4 +8,4 @@ resources:
   - postgres-storage.yaml
 images:
   - name: ghcr.io/guigsgbm/backstage
-    newTag: 169fafa06873459d8751f0490971ff2ed2e98725
+    newTag: 190b0279bc866cc9b577f767c29253ba1c7c7479
