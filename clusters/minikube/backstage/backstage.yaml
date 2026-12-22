@@ -28,3 +28,11 @@ spec:
                 name: backstage-secrets
             - secretRef:
                 name: backstage-github-token
+            - secretRef:
+                name: backstage-mcp-token
+          readinessProbe:
+            httpGet:
+              path: /.backstage/health/v1/readiness
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
